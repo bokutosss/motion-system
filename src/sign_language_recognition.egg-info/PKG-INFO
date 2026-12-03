@@ -1,0 +1,77 @@
+Metadata-Version: 2.4
+Name: sign-language-recognition
+Version: 0.1.0
+Summary: A webcam-based, machine-learning hand-sign recognizer
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+Requires-Dist: opencv-python<5,>=4.8
+Requires-Dist: numpy<2,>=1.26
+Requires-Dist: mediapipe<0.10.22,>=0.10.14
+Requires-Dist: scikit-learn<2,>=1.4
+Requires-Dist: joblib>=1.3
+Requires-Dist: flask<4,>=3
+Requires-Dist: flask<4,>=3
+
+# Signwise — FSL Fingerspelling
+
+Signwise is a local, responsive web app for learning and recognizing FSL
+fingerspelled letters. It includes a live camera view, an A–Z reference board,
+word transcription, example collection, and model training. Camera frames and
+training data stay on this computer.
+
+The model recognizes letters and combines them into spelled words. It does not
+recognize whole-word signs or translate sign-language grammar, and it does not
+include a pretrained model.
+
+## Install
+
+Use Python 3.9–3.12:
+
+```powershell
+python -m pip install -e .
+```
+
+## Start the website
+
+```powershell
+python m.py
+```
+
+The app opens at <http://127.0.0.1:5000>. Allow camera access in the browser,
+then select **Start camera**.
+
+## Collect examples and train
+
+In the website, select a letter in the A–Z board, choose **Record sample**, and
+perform the complete sign while keeping your hand in frame. Record at least two
+examples for every letter; varied angles and distances improve the model.
+Moving letters should be performed during the recording.
+
+When the progress indicator shows all 52 minimum samples, choose **Train
+alphabet model**. Training can also be started in the terminal:
+
+```powershell
+python m.py --train
+```
+
+Examples are stored in `fsl_alphabet_samples_v2.csv`; the trained model is
+stored in `fsl_alphabet_model.joblib`.
+
+## Read letters and spell words
+
+Hold each letter sign until it is recognized. Sign consecutive letters to build
+the current word, then choose **Finish word** to add it to the transcript.
+Briefly remove your hand between identical consecutive letters. Use **Undo**
+to remove the last character and **Clear** to reset the text.
+
+Whole-word FSL signs need a separate labeled word dataset and are not recognized
+by the alphabet model.
+
+## Options
+
+The web server binds to `127.0.0.1` by default. Change its port or suppress
+automatic browser launch with:
+
+```powershell
+python m.py --port 5050 --no-browser
+```

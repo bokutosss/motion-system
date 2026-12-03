@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: signwise-recognition-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: SIGNWISE_MODEL_PATH
+        value: /app/fsl_alphabet_model.joblib
+      - key: SIGNWISE_DATA_PATH
+        value: /tmp/fsl_alphabet_samples_v2.csv
+      - key: SIGNWISE_ALLOWED_ORIGIN
+        sync: false
+      - key: SIGNWISE_ENABLE_TRAINING_API
+        value: "false"
+      - key: SIGNWISE_MAX_SESSIONS
+        value: "1"
+      - key: SIGNWISE_SESSION_IDLE_SECONDS
+        value: "900"

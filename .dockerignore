@@ -1,0 +1,13 @@
+.git
+.venv
+__pycache__
+**/__pycache__
+*.py[cod]
+*.csv
+*.npz
+*.zip
+dist
+deployment
+tests
+src/sign_language_recognition.egg-info
+motion_events.csv

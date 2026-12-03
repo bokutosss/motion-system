@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sign-language-recognition"
+version = "0.1.0"
+description = "A webcam-based, machine-learning hand-sign recognizer"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "opencv-python>=4.8,<5",
+    "numpy>=1.26,<2",
+    "mediapipe>=0.10.14,<0.10.22",
+    "scikit-learn>=1.4,<2",
+    "joblib>=1.3",
+    "flask>=3,<4",
+]
+
+[project.scripts]
+sign-language-recognizer = "sign_language_recognition.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sign_language_recognition = ["templates/*.html", "static/*.css", "static/*.js"]
