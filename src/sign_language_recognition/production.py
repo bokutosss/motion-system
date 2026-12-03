@@ -30,14 +30,15 @@ def create_production_app():
     if not 0 <= min_confidence <= 1:
         raise ValueError("SIGNWISE_MIN_CONFIDENCE must be between 0 and 1.")
 
-    allowed_origin = os.getenv("SIGNWISE_ALLOWED_ORIGIN", "").rstrip("/")
-    parsed_origin = urlsplit(allowed_origin)
-    if (parsed_origin.scheme != "https" or not parsed_origin.netloc
-            or parsed_origin.path not in ("", "/")
-            or parsed_origin.query or parsed_origin.fragment):
-        raise ValueError(
-            "Set SIGNWISE_ALLOWED_ORIGIN to the frontend's HTTPS origin."
-        )
+    allowed_origin = os.getenv("SIGNWISE_ALLOWED_ORIGIN", "").strip().rstrip("/")
+    if allowed_origin:
+        parsed_origin = urlsplit(allowed_origin)
+        if (parsed_origin.scheme != "https" or not parsed_origin.netloc
+                or parsed_origin.path not in ("", "/")
+                or parsed_origin.query or parsed_origin.fragment):
+            raise ValueError(
+                "SIGNWISE_ALLOWED_ORIGIN must be an HTTPS origin."
+            )
 
     enable_training = _read_bool("SIGNWISE_ENABLE_TRAINING_API")
     training_token = os.getenv("SIGNWISE_TRAINING_TOKEN")
