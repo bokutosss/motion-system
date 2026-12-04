@@ -11,7 +11,7 @@ recognize whole-word signs or translate sign-language grammar. Its baseline
 uses the public Filipino Sign Language alphabet dataset linked below, combined
 with locally recorded examples.
 
-## Installis
+## Install
 
 Use Python 3.9–3.12:
 
@@ -67,6 +67,37 @@ to remove the last character and **Clear** to reset the text.
 
 Whole-word FSL signs need a separate labeled word dataset and are not recognized
 by the alphabet model.
+
+## Accounts and learning progress
+
+The web app includes account registration, sign-in, profile editing, password
+changes, alphabet lessons, and FSL alphabet quizzes. Local runs use
+`sqlite:///signwise.db`; Render uses PostgreSQL through `DATABASE_URL`.
+Passwords are hashed and account progress is scoped to the signed-in user.
+
+Render applies checked-in Alembic migrations and seeds the initial learning
+content before starting the web server. To create the first Super Admin after
+the deployment is live, open the Render Shell for the web service and run:
+
+```powershell
+python -m flask --app sign_language_recognition.production auth create-super-admin
+```
+
+The command verifies the production schema and migration revision, refuses to
+run if initialization has already happened, validates the requested name,
+username, and email, and asks for a password twice using hidden terminal
+prompts. It then asks for final confirmation before storing the account. The
+password is hashed before it reaches the database and is never printed.
+
+The Render Blueprint currently provisions a **free testing database**. Render
+states that free Postgres expires 30 days after creation and is deleted after
+the additional grace period unless upgraded. Upgrade it or migrate the data
+before the deadline for long-term persistence.
+
+Password recovery by email and uploads require external email/storage
+configuration and are not enabled. Current lesson and quiz content is limited
+to the existing public FSL alphabet guide; this system does not claim whole-word
+recognition or provide invented FSL vocabulary.
 
 ## Options
 

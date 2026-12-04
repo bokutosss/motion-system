@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Learn FSL · Signwise</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+  <script src="{{ url_for('static', filename='platform.js') }}" defer></script>
+</head>
+<body>
+  <div class="shell platform-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Signwise recognition">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span><strong>Sign<span class="brand-accent">wise</span></strong><small>FILIPINO SIGN LANGUAGE</small></span>
+      </a>
+      <nav class="account-nav" aria-label="Platform navigation">
+        <a href="/">Recognition</a>
+        <a href="#lessons">Learn</a>
+        <a href="#exercises">Exercises</a>
+        <a href="#quizzes">Quizzes</a>
+        <a href="#progress">My progress</a>
+        <a id="platform-account" href="/login">Sign in</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-heading platform-heading">
+        <div>
+          <p class="eyebrow">YOUR FSL LEARNING SPACE</p>
+          <h1 id="welcome-heading">Learn Filipino Sign Language.</h1>
+          <p class="heading-copy">Start with the existing FSL fingerspelling guide, practice, and track your learning.</p>
+        </div>
+        <div id="account-prompt" class="heading-note">
+          Create an account to save completed lessons, quiz attempts, and progress.
+          <a href="/register">Create account</a>
+        </div>
+      </section>
+      <div id="platform-notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section id="progress" class="platform-section">
+        <div class="section-title">
+          <div><p class="eyebrow">OVERVIEW</p><h2>Learning progress</h2></div>
+        </div>
+        <div id="progress-cards" class="stats-grid"></div>
+      </section>
+
+      <section id="lessons" class="platform-section">
+        <div class="section-title">
+          <div><p class="eyebrow">LEARN</p><h2>Lessons</h2></div>
+        </div>
+        <div id="lesson-list" class="content-grid"></div>
+      </section>
+
+      <section id="exercises" class="platform-section">
+        <div class="section-title">
+          <div><p class="eyebrow">PRACTICE</p><h2>Exercises</h2></div>
+        </div>
+        <div id="exercise-list" class="content-grid"></div>
+      </section>
+
+      <section id="quizzes" class="platform-section">
+        <div class="section-title">
+          <div><p class="eyebrow">CHECK YOUR KNOWLEDGE</p><h2>Quizzes</h2></div>
+        </div>
+        <div id="quiz-list" class="content-grid"></div>
+        <div id="quiz-history" class="history-list"></div>
+      </section>
+
+      <section id="assessment" class="platform-section" hidden>
+        <div id="assessment-content" class="card assessment-card"></div>
+      </section>
+
+      <section id="admin-panel" class="platform-section" hidden>
+        <div class="section-title">
+          <div><p class="eyebrow">ADMINISTRATION</p><h2>Platform overview</h2></div>
+        </div>
+        <div id="admin-summary" class="stats-grid"></div>
+        <h3 class="admin-heading">Learning categories</h3>
+        <form id="admin-category-form" class="admin-content-form card">
+          <label class="form-field">Category name
+            <input name="name" maxlength="80" required>
+          </label>
+          <label class="form-field">Description
+            <textarea name="description" maxlength="500" rows="2"></textarea>
+          </label>
+          <button class="button button-primary" type="submit">Add category</button>
+        </form>
+        <h3 class="admin-heading">Create a lesson</h3>
+        <form id="admin-lesson-form" class="admin-content-form card">
+          <label class="form-field">Category
+            <select name="category_id" required></select>
+          </label>
+          <label class="form-field">Title
+            <input name="title" maxlength="160" required>
+          </label>
+          <label class="form-field">Description
+            <textarea name="description" maxlength="10000" rows="3" required></textarea>
+          </label>
+          <label class="form-field">Instructions
+            <textarea name="instructions" maxlength="10000" rows="3" required></textarea>
+          </label>
+          <label class="form-field">Examples
+            <textarea name="examples" maxlength="10000" rows="2"></textarea>
+          </label>
+          <label class="form-field">Image URL
+            <input name="image_url" maxlength="500" placeholder="/static/guide/A.jpg or https://...">
+          </label>
+          <label class="form-field">Video URL
+            <input name="video_url" maxlength="500" placeholder="https://...">
+          </label>
+          <label class="form-field">Difficulty
+            <select name="difficulty">
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </label>
+          <label class="remember-field"><input name="published" type="checkbox"> Publish immediately</label>
+          <button class="button button-primary" type="submit">Create lesson</button>
+        </form>
+        <h3 class="admin-heading">Lessons</h3>
+        <div id="admin-lessons" class="admin-users"></div>
+        <h3 class="admin-heading">User accounts</h3>
+        <div id="admin-users" class="admin-users"></div>
+      </section>
+      <footer class="footer"><span>Signwise · FSL learning</span><span>Recognition currently supports alphabet fingerspelling.</span></footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "auth/layout.html" %}
+{% block title %}Create account · Signwise{% endblock %}
+{% block content %}
+<section class="card account-card">
+  <p class="eyebrow">START LEARNING</p>
+  <h1>Create your account</h1>
+  <p class="account-copy">Your learning records are private to your account.</p>
+  <form method="post" action="{{ url_for('auth.create_account') }}" novalidate>
+    {{ form.hidden_tag() }}
+    {% for field in (form.full_name, form.username, form.email, form.password, form.confirm_password) %}
+      <label class="form-field">
+        {{ field.label }}
+        {{ field(autocomplete="new-password" if "password" in field.name else "email" if field.name == "email" else "name" if field.name == "full_name" else "username") }}
+        {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </label>
+    {% endfor %}
+    <p class="password-hint">Use at least 12 characters for your password.</p>
+    {{ form.submit(class_="button button-primary submit-button") }}
+  </form>
+  <p class="account-copy">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</section>
+{% endblock %}

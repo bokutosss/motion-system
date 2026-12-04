@@ -1,0 +1,26 @@
+{% extends "auth/layout.html" %}
+{% block title %}My profile · Signwise{% endblock %}
+{% block content %}
+<section class="card account-card">
+  <p class="eyebrow">YOUR ACCOUNT</p>
+  <h1>My profile</h1>
+  <p class="account-copy">Signed in as <strong>{{ current_user.role.replace("_", " ")|title }}</strong>.</p>
+  <form method="post" action="{{ url_for('auth.profile') }}" novalidate>
+    {{ form.hidden_tag() }}
+    {% for field in (form.full_name, form.username, form.email) %}
+      <label class="form-field">
+        {{ field.label }}
+        {{ field(autocomplete="email" if field.name == "email" else "name" if field.name == "full_name" else "username") }}
+        {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </label>
+    {% endfor %}
+    {{ form.submit(class_="button button-primary submit-button") }}
+  </form>
+  <div class="profile-meta">
+    <span>Member since</span>
+    <time>{{ current_user.created_at.strftime("%B %Y") }}</time>
+  </div>
+  <p class="account-copy"><a href="{{ url_for('auth.change_password') }}">Change password</a></p>
+  <p class="account-copy"><a href="{{ url_for('learning.platform_home') }}">View learning progress</a></p>
+</section>
+{% endblock %}

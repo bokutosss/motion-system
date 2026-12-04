@@ -20,8 +20,9 @@ RUN apt-get update \
 
 COPY pyproject.toml README.md requirements-render.txt ./
 COPY src ./src
+COPY migrations ./migrations
 COPY fsl_alphabet_model.joblib ./
 
 RUN pip install --no-cache-dir -r requirements-render.txt
 
-CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 4 --timeout 120 sign_language_recognition.production:app"]
+CMD ["sh", "-c", "flask --app sign_language_recognition.production db upgrade && flask --app sign_language_recognition.production seed-content && exec gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 4 --timeout 120 sign_language_recognition.production:app"]

@@ -38,6 +38,8 @@ function showNotice(message, success = false) {
 async function requestJson(url, options = {}) {
   const headers = new Headers(options.headers || {});
   headers.set("X-Session-ID", CLIENT_SESSION_ID);
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+  if (csrfToken) headers.set("X-CSRFToken", csrfToken);
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${url}`, { ...options, headers });

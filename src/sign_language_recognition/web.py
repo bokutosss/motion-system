@@ -1,4 +1,6 @@
 import hmac
+import os
+import secrets
 import threading
 import webbrowser
 from pathlib import Path
@@ -7,6 +9,9 @@ from flask import Flask, jsonify, render_template, request
 
 from .model import load_model
 from .service import RecognitionService
+from .auth import init_auth_app
+from .extensions import csrf, db, migrate
+from .learning import learning, seed_initial_content
 
 
 class APIServiceError(Exception):
@@ -16,9 +21,36 @@ class APIServiceError(Exception):
 
 
 def create_app(service, *, service_resolver=None, allowed_origin=None,
-               enable_training=True, training_token=None):
+               enable_training=True, training_token=None, database_url=None):
     app = Flask(__name__)
+    database_url = database_url or os.getenv("DATABASE_URL", "sqlite:///signwise.db")
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace(
+            "postgres://", "postgresql+psycopg://", 1
+        )
+    elif database_url.startswith("postgresql://"):
+        database_url = database_url.replace(
+            "postgresql://", "postgresql+psycopg://", 1
+        )
+    app.config.update(
+        SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_urlsafe(32),
+        SQLALCHEMY_DATABASE_URI=database_url,
+        SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.getenv("RENDER") == "true",
+        REMEMBER_COOKIE_HTTPONLY=True,
+        REMEMBER_COOKIE_SAMESITE="Lax",
+        REMEMBER_COOKIE_SECURE=os.getenv("RENDER") == "true",
+        WTF_CSRF_TIME_LIMIT=3600,
+    )
     app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
+    db.init_app(app)
+    migrate.init_app(app, db)
+    csrf.init_app(app)
+    init_auth_app(app)
+    app.register_blueprint(learning)
     allowed_origin = allowed_origin.rstrip("/") if allowed_origin else None
 
     def request_service():
@@ -119,6 +151,24 @@ def create_app(service, *, service_resolver=None, allowed_origin=None,
             return jsonify({"error": str(exc)}), 422
         return jsonify(result)
 
+    for endpoint in ("frame", "collect", "cancel_collection", "action", "train"):
+        csrf.exempt(app.view_functions[endpoint])
+
+    @app.cli.command("init-db")
+    def init_db_command():
+        """Create tables and seed content for a new local database."""
+        with app.app_context():
+            db.create_all()
+            seed_initial_content()
+        print("Database tables are ready.")
+
+    @app.cli.command("seed-content")
+    def seed_content_command():
+        """Seed the initial learning content after database migrations."""
+        with app.app_context():
+            seed_initial_content()
+        print("Initial learning content is ready.")
+
     return app
 
 
@@ -139,6 +189,9 @@ def run_server(args, mp, joblib, classifier_type):
         min_confidence=args.min_confidence,
     )
     app = create_app(service)
+    with app.app_context():
+        db.create_all()
+        seed_initial_content()
     url = f"http://127.0.0.1:{args.port}"
     print(f"[web] FSL Sign Reader available at {url}")
     if not args.no_browser:
