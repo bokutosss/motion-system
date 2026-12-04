@@ -30,6 +30,7 @@ class RecognitionSessionPoolTests(unittest.TestCase):
         with self.assertRaises(APIServiceError) as error:
             pool.resolve(request_with_session(str(uuid4())))
         self.assertEqual(error.exception.status_code, 429)
+        self.assertIn("another camera session", error.exception.args[0].lower())
 
     def test_idle_session_is_closed_before_a_new_session_is_created(self):
         initial = FakeService()

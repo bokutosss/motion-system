@@ -39,7 +39,9 @@ class RecognitionSessionPool:
                 return active[0]
             if len(self._services) >= self._max_sessions:
                 raise APIServiceError(
-                    "The recognition service is busy. Try again shortly.", 429
+                    "Another camera session is using this server. "
+                    "Stop it in the other browser tab or wait 15 minutes "
+                    "before starting another camera.", 429
                 )
 
             session = self._first_service
