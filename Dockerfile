@@ -19,6 +19,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml README.md requirements-render.txt ./
+COPY create_super_admin.py ./
 COPY src ./src
 COPY migrations ./migrations
 COPY fsl_alphabet_model.joblib ./

@@ -270,27 +270,42 @@ def change_password():
 @auth.cli.command("create-super-admin")
 def create_super_admin():
     """Create the first Super Admin after validating the production schema."""
+    _create_super_admin_account(
+        prompt_text=lambda label: click.prompt(label),
+        prompt_password=lambda: click.prompt(
+            "Password (minimum 12 characters)",
+            hide_input=True,
+            confirmation_prompt=True,
+        ),
+        confirm=lambda email: click.confirm(
+            f"Create the initial Super Admin account for {email}?", default=False
+        ),
+        echo=click.echo,
+    )
+
+
+def _create_super_admin_account(prompt_text, prompt_password, confirm, echo):
     _verify_super_admin_schema()
 
     if User.query.filter_by(role="super_admin").first():
-        click.echo("Super Admin initialization has already been completed.")
+        echo("Super Admin initialization has already been completed.")
         return
     initialization = db.session.get(SystemSetting, SUPER_ADMIN_INIT_KEY)
     if initialization is not None:
-        click.echo("Super Admin initialization has already been completed.")
+        echo("Super Admin initialization has already been completed.")
         return
 
-    full_name = click.prompt("Full name").strip()
+    full_name = prompt_text("Full name").strip()
     if not full_name or len(full_name) > 120:
         raise click.ClickException("Full name must be between 1 and 120 characters.")
 
-    username = click.prompt("Username").strip().lower()
+    username = prompt_text("Username").strip().lower()
     if not re.fullmatch(r"[a-zA-Z0-9_.-]{3,40}", username):
         raise click.ClickException(
             "Username must be 3–40 characters using letters, numbers, dots, dashes, or underscores."
         )
 
-    email = click.prompt("Super Admin email").strip().lower()
+    email = prompt_text("Super Admin email").strip().lower()
     if len(email) > 254:
         raise click.ClickException("Email address must be 254 characters or fewer.")
     try:
@@ -303,18 +318,15 @@ def create_super_admin():
     ).first():
         raise click.ClickException("That email or username is already registered.")
 
-    password = click.prompt("Password (minimum 12 characters)", hide_input=True,
-                            confirmation_prompt=True)
+    password = prompt_password()
     if not 12 <= len(password) <= 128:
         raise click.ClickException("Password must be between 12 and 128 characters.")
-    if not click.confirm(
-        f"Create the initial Super Admin account for {email}?", default=False
-    ):
-        click.echo("Super Admin creation cancelled.")
+    if not confirm(email):
+        echo("Super Admin creation cancelled.")
         return
 
     if User.query.filter_by(role="super_admin").first():
-        click.echo("Super Admin initialization has already been completed.")
+        echo("Super Admin initialization has already been completed.")
         return
 
     db.session.add(SystemSetting(key=SUPER_ADMIN_INIT_KEY, value="complete"))
@@ -335,7 +347,7 @@ def create_super_admin():
             User.query.filter_by(role="super_admin").first()
             or db.session.get(SystemSetting, SUPER_ADMIN_INIT_KEY)
         ):
-            click.echo("Super Admin initialization has already been completed.")
+            echo("Super Admin initialization has already been completed.")
             return
         if User.query.filter(
             or_(User.email == email, User.username == username)
@@ -357,7 +369,7 @@ def create_super_admin():
         raise click.ClickException(
             "The account was written but its verification failed; check the database before retrying."
         )
-    click.echo("Super Admin created.")
+    echo("Super Admin created.")
 
 
 def init_auth_app(app):

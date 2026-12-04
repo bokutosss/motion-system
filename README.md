@@ -76,18 +76,38 @@ changes, alphabet lessons, and FSL alphabet quizzes. Local runs use
 Passwords are hashed and account progress is scoped to the signed-in user.
 
 Render applies checked-in Alembic migrations and seeds the initial learning
-content before starting the web server. To create the first Super Admin after
-the deployment is live, open the Render Shell for the web service and run:
+content before starting the web server. Render's Free web services do not
+provide Shell access, so create the first Super Admin from an interactive local
+terminal using the deployed PostgreSQL database's **External Database URL**.
+In the Render Dashboard, open `signwise-db` and choose **Connect** to copy that
+URL. From the project root in PowerShell, enter it without putting it in the
+command history:
 
 ```powershell
-python -m flask --app sign_language_recognition.production auth create-super-admin
+$secureUrl = Read-Host "Render External Database URL" -AsSecureString
+$ptr = [IntPtr]::Zero
+try {
+    $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureUrl)
+    $env:DATABASE_URL = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+    python create_super_admin.py
+}
+finally {
+    Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+    if ($ptr -ne [IntPtr]::Zero) {
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+    }
+    $secureUrl.Dispose()
+}
 ```
 
-The command verifies the production schema and migration revision, refuses to
-run if initialization has already happened, validates the requested name,
-username, and email, and asks for a password twice using hidden terminal
-prompts. It then asks for final confirmation before storing the account. The
-password is hashed before it reaches the database and is never printed.
+Install the project first if needed with `python -m pip install -e .`. The
+standalone command uses ordinary terminal prompts rather than Click's Windows
+console wrapper, requires an external PostgreSQL URL (never local SQLite), and
+verifies that production migrations are current. It refuses repeat
+initialization, validates the name, username, email, and password, asks for
+final confirmation, and hashes the password before saving it. The URL and
+password are not printed by the command. Do not paste the database URL or
+password into chat or source files.
 
 The Render Blueprint currently provisions a **free testing database**. Render
 states that free Postgres expires 30 days after creation and is deleted after

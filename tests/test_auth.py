@@ -1,8 +1,10 @@
 import unittest
+from unittest.mock import patch
 
 from sign_language_recognition.extensions import db
 from sign_language_recognition.models import User
 from sign_language_recognition.web import create_app
+from create_super_admin import main as create_super_admin_main
 
 
 class FakeService:
@@ -125,6 +127,24 @@ class AuthenticationTests(unittest.TestCase):
         )
         self.assertNotEqual(result.exit_code, 0)
         self.assertIn("migrations are not up to date", result.output)
+
+    def test_standalone_setup_refuses_local_database_urls(self):
+        urls = (
+            None,
+            "sqlite:///signwise.db",
+            "postgresql://user:pass@dpg-example/database",
+        )
+        for database_url in urls:
+            with self.subTest(database_url=database_url):
+                environment = (
+                    {"DATABASE_URL": database_url}
+                    if database_url is not None
+                    else {}
+                )
+                with patch.dict("os.environ", environment, clear=True), patch(
+                    "sys.stdin.isatty", return_value=True
+                ):
+                    self.assertEqual(create_super_admin_main(), 2)
 
     def test_super_admin_creation_rejects_invalid_email_and_can_be_cancelled(self):
         runner = self.app.test_cli_runner()
