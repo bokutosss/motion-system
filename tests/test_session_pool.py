@@ -20,6 +20,18 @@ def request_with_session(session_id):
 
 
 class RecognitionSessionPoolTests(unittest.TestCase):
+    def test_two_sessions_are_allowed(self):
+        initial = FakeService()
+        second = FakeService()
+        pool = RecognitionSessionPool(
+            lambda: second,
+            initial,
+            max_sessions=2,
+        )
+
+        self.assertIs(pool.resolve(request_with_session(str(uuid4()))), initial)
+        self.assertIs(pool.resolve(request_with_session(str(uuid4()))), second)
+
     def test_session_reuses_its_service_and_rejects_another_when_full(self):
         initial = FakeService()
         pool = RecognitionSessionPool(lambda: FakeService(), initial, max_sessions=1)

@@ -60,7 +60,7 @@ def create_production_app():
             min_confidence=min_confidence,
         )
 
-    max_sessions = int(os.getenv("SIGNWISE_MAX_SESSIONS", "1"))
+    max_sessions = int(os.getenv("SIGNWISE_MAX_SESSIONS", "2"))
     idle_timeout = int(os.getenv("SIGNWISE_SESSION_IDLE_SECONDS", "900"))
     if max_sessions < 1 or idle_timeout < 1:
         raise ValueError("Session capacity and idle timeout must be positive.")

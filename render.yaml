@@ -16,6 +16,6 @@ services:
       - key: SIGNWISE_ENABLE_TRAINING_API
         value: "false"
       - key: SIGNWISE_MAX_SESSIONS
-        value: "1"
+        value: "2"
       - key: SIGNWISE_SESSION_IDLE_SECONDS
         value: "900"
